@@ -154,6 +154,12 @@ def index():
     return send_from_directory(UI_DIR, "index.html")
 
 
+@app.get("/assets/<path:filename>")
+def ui_asset(filename: str):
+    """Serve only the bundled local images used by the browser interface."""
+    return send_from_directory(os.path.join(UI_DIR, "assets"), filename)
+
+
 @app.get("/api/health")
 def health():
     brain = BRAIN["brain"]

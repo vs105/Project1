@@ -1,8 +1,8 @@
 [theme]
-# Institutional document palette: ink text on paper, maroon accents.
+# Lok Sabha interface palette: navy, paper white, and tricolour details.
 base = "light"
-primaryColor = "#7b1e26"
-backgroundColor = "#fbfaf7"
-secondaryBackgroundColor = "#f2efe8"
-textColor = "#1e2a3a"
+primaryColor = "#203b63"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f2f8"
+textColor = "#142744"
 font = "serif"

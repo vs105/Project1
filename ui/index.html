@@ -3,74 +3,289 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Parliament Bills Chatbot</title>
+  <meta name="theme-color" content="#142744">
+  <title>Lok Sabha Bills Chatbot</title>
   <style>
-    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-    body { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
-    h1 { margin-bottom: 4px; }
-    .muted { opacity: .72; }
-    #chat { display: flex; flex-direction: column; gap: 12px; margin: 22px 0; }
-    .message { padding: 13px 15px; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .user { align-self: flex-end; max-width: 85%; background: color-mix(in srgb, Highlight 14%, Canvas); }
-    .assistant { align-self: stretch; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, button { font: inherit; padding: 10px 12px; border: 1px solid color-mix(in srgb, CanvasText 25%, transparent); border-radius: 8px; }
-    #question { flex: 1 1 360px; }
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      --navy: #142744;
+      --navy-2: #203b63;
+      --ink: #111b37;
+      --muted: #68748b;
+      --line: #d7deec;
+      --paper: #fffefd;
+      --soft-blue: #e9edf6;
+      --saffron: #ef8b27;
+      --green: #16834b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #f5f6f9; color: var(--ink); }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
-    button:disabled { opacity: .55; cursor: wait; }
-    details { margin-top: 10px; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .error { border-color: #c44; }
-    .settings { margin-top: 18px; padding: 14px; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); border-radius: 10px; }
-    label { display: inline-flex; gap: 7px; align-items: center; }
-    #status { margin: 10px 0; }
+    .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; max-width: 1700px; margin: 0 auto; background: var(--paper); box-shadow: 0 0 24px #1427440c; }
+    .sidebar { position: relative; display: flex; flex-direction: column; min-height: 100vh; overflow: hidden; padding: 28px 18px 18px; color: #f6f7fb; background: linear-gradient(180deg, #142744, #1b3153 72%, #172b49); }
+    .brand { text-align: center; }
+    .brand img { display: block; width: 66px; height: 98px; object-fit: contain; margin: 0 auto 8px; }
+    .brand h1 { margin: 0; color: #fff; font: 500 27px/1.12 Georgia, "Times New Roman", serif; }
+    .tagline { margin: 12px 0 20px; color: #dfe6f1; font: italic 16px Georgia, "Times New Roman", serif; }
+    .rule { height: 1px; margin: 0 4px 17px; background: #ffffff2d; }
+    .new-chat, .side-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 45px; border: 0; border-radius: 12px; padding: 10px 14px; color: #f4f7fc; text-align: left; font-size: 14px; background: transparent; }
+    .new-chat { margin-bottom: 8px; background: #315688; }
+    .new-chat:hover, .side-link:hover { background: #3b6093; }
+    .side-link { min-height: 40px; }
+    .side-icon { width: 20px; text-align: center; font-size: 17px; }
+    .sidebar-note { margin: 10px 2px 0; padding: 13px 12px; border: 1px solid #496285; border-radius: 12px; color: #eff4ff; background: #0c1d350e; font-size: 12px; line-height: 1.45; }
+    .sidebar-note strong { color: white; font-weight: 700; }
+    .side-details { margin-top: 8px; }
+    .side-details summary { min-height: 38px; padding: 11px 8px; border-radius: 8px; color: #eef3fc; cursor: pointer; font-size: 13px; }
+    .side-details summary:hover { background: #ffffff12; }
+    .side-details p { margin: 2px 8px 12px; color: #cbd6e7; font-size: 11px; line-height: 1.5; }
+    .side-art { display: block; width: calc(100% + 36px); max-width: none; height: auto; margin: auto -18px -18px; }
+    .main { min-width: 0; display: flex; flex-direction: column; }
+    .hero { position: relative; display: flex; align-items: center; min-height: 190px; padding: 26px clamp(18px, 4vw, 58px); overflow: hidden; border-bottom: 1px solid #e5e8ee;
+      background-image: linear-gradient(90deg, rgba(255,253,252,.99) 0%, rgba(255,253,252,.95) 38%, rgba(255,253,252,.28) 61%, rgba(255,253,252,0) 77%), url("/assets/parliament-banner.jpg"), linear-gradient(180deg,#dfe9f8,#fbf7f2);
+      background-size: 100% 100%, auto 100%, 100% 100%; background-position: center, right center, center; background-repeat: no-repeat; }
+    .hero-copy { position: relative; z-index: 1; max-width: 540px; padding-left: 24px; }
+    .hero-copy::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 7px; background: linear-gradient(var(--saffron) 0 33%, #f8f4ed 33% 66%, var(--green) 66%); }
+    .hero h2 { margin: 0; color: #101c3a; font: 700 clamp(29px, 3.4vw, 47px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.5px; }
+    .hero p { max-width: 435px; margin: 12px 0 0 3px; color: #17213d; font-size: 17px; line-height: 1.5; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(16px, 3vw, 34px) 4px; }
+    .status { color: var(--muted); font-size: 12px; }
+    .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #5b9b6b; }
+    .settings { position: relative; }
+    .settings summary { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; color: var(--navy); background: white; cursor: pointer; font-size: 18px; list-style: none; }
+    .settings summary::-webkit-details-marker { display: none; }
+    .settings[open] .settings-panel { position: absolute; z-index: 5; top: 45px; right: 0; width: min(330px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 14px 36px #16284726; }
+    .settings-panel label { display: flex; align-items: center; gap: 8px; margin: 9px 0; color: #273651; font-size: 13px; }
+    .settings-panel .field-label { display: block; margin: 14px 0 5px; font-weight: 700; }
+    .settings-panel select, .settings-panel input[type="password"] { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; }
+    .settings-panel .hint { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .conversation { display: flex; flex: 1; flex-direction: column; min-height: 460px; padding: 16px clamp(16px, 3vw, 34px) 18px; }
+    #chat { display: flex; flex: 1; flex-direction: column; gap: 15px; padding: 10px 0 18px; }
+    .welcome { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 11px; align-items: start; max-width: 760px; margin-top: 16px; }
+    .welcome[hidden] { display: none; }
+    .assistant-avatar { display: block; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+    .welcome-bubble, .answer-bubble { padding: 12px 15px; border-radius: 18px; color: #18223c; background: var(--soft-blue); font-size: 14px; line-height: 1.5; }
+    .welcome-bubble { max-width: 640px; }
+    .message-row { display: flex; align-items: flex-start; gap: 11px; }
+    .message-row.user { justify-content: flex-end; }
+    .user-avatar { flex: 0 0 38px; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #d2daf0; border-radius: 50%; color: #23477e; background: #e9edff; font-size: 18px; }
+    .user-bubble { max-width: min(68%, 620px); padding: 12px 16px; border-radius: 20px; color: #fff; background: var(--navy); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .assistant-stack { min-width: 0; width: min(100%, 800px); }
+    .answer-bubble { display: inline-block; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bill-card { margin-top: 10px; padding: 15px 17px; border: 1px solid #ced7e9; border-radius: 17px; background: #fff; box-shadow: 0 2px 7px #1c31590a; }
+    .bill-head { display: flex; align-items: center; gap: 12px; padding-bottom: 11px; border-bottom: 1px solid #dce2ed; }
+    .doc-mark { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: #2453a3; background: #e8ecff; font-size: 22px; }
+    .bill-title { margin: 0 0 6px; color: #111b37; font: 700 18px/1.22 Georgia, "Times New Roman", serif; }
+    .bill-meta { display: inline-block; padding: 4px 9px; border-radius: 999px; color: #285b3f; background: #e2f3e8; font-size: 11px; }
+    .answer-path { margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .sources { margin-top: 10px; color: #23334f; font-size: 12px; }
+    .sources summary { color: #23477e; cursor: pointer; }
+    .sources pre { max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 Consolas, monospace; }
+    .error .answer-bubble { border: 1px solid #d69a9a; color: #8f2525; background: #fff5f5; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 12px 52px; }
+    .suggestion { min-height: 36px; padding: 8px 12px; border: 1px solid #d5daf1; border-radius: 999px; color: #182544; background: #f0f1ff; font-size: 12px; }
+    .suggestion:hover { border-color: #94a6d1; background: #e9ecff; }
+    .ask-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 9px 7px 17px; border: 1px solid #cbd3e3; border-radius: 20px; background: white; box-shadow: 0 2px 7px #1f2f4e08; }
+    #question { flex: 1; min-width: 0; min-height: 40px; border: 0; outline: 0; color: #172440; background: transparent; font-size: 15px; }
+    #question::placeholder { color: #7b8497; }
+    #send { flex: 0 0 42px; width: 42px; height: 42px; border: 0; border-radius: 50%; color: white; background: var(--navy); font-size: 18px; }
+    #send:hover { background: #254774; }
+    #send:disabled { opacity: .58; cursor: wait; }
+    .footer-note { padding: 0 1px 9px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    @media (max-width: 850px) {
+      .shell { grid-template-columns: 210px minmax(0,1fr); }
+      .sidebar { padding: 22px 13px 14px; }
+      .side-art { width: calc(100% + 26px); margin-left: -13px; margin-right: -13px; margin-bottom: -14px; }
+      .hero { min-height: 164px; padding: 18px; }
+      .hero h2 { font-size: 32px; }
+      .hero p { font-size: 14px; }
+      .conversation { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 620px) {
+      .shell { display: block; }
+      .sidebar { min-height: 0; padding: 10px 13px; }
+      .brand { display: flex; align-items: center; gap: 10px; text-align: left; }
+      .brand img { width: 32px; height: 47px; margin: 0; }
+      .brand h1 { font-size: 17px; }
+      .tagline, .rule, .side-link, .sidebar-note, .side-details, .side-art { display: none; }
+      .new-chat { position: absolute; top: 11px; right: 12px; width: auto; min-height: 38px; margin: 0; padding: 8px 10px; font-size: 12px; }
+      .hero { min-height: 145px; padding: 16px 13px; background-size:100% 100%, auto 100%,100% 100%; }
+      .hero-copy { max-width: 82%; padding-left: 14px; }
+      .hero-copy::before { width: 5px; }
+      .hero h2 { font-size: 27px; }
+      .hero p { max-width: 260px; margin-top: 8px; font-size: 12px; }
+      .toolbar { padding: 7px 13px 0; }
+      .conversation { min-height: 470px; padding: 10px 12px 13px; }
+      .user-bubble { max-width: 78%; }
+      .suggestions { padding-left: 0; }
+      .suggestion { min-height: 40px; }
+      .ask-row { min-height: 54px; }
+      #question { font-size: 16px; }
+      .bill-card { padding: 12px; }
+      .bill-title { font-size: 16px; }
+    }
   </style>
 </head>
 <body>
-  <h1>🏛️ Parliament Bills Chatbot</h1>
-  <div class="muted">Ask about Lok Sabha and Rajya Sabha bills. Groq is optional; local mode works without an API key.</div>
-  <div id="status" class="muted">Checking the local search brain ...</div>
-  <div id="chat" aria-live="polite"></div>
-  <form id="ask-form" class="controls">
-    <input id="question" name="question" maxlength="2000" autocomplete="off" placeholder="Ask about a bill, its provisions, dates or status ..." required>
-    <button id="send" type="submit">Ask</button>
-  </form>
-  <section class="settings">
-    <div class="controls">
-      <label>Mode <select id="mode"><option value="exact">Exact</option><option value="explain">Explain</option></select></label>
-      <label>Extracts <select id="top-n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
-      <label><input id="local-only" type="checkbox"> Local mode (no Groq)</label>
-    </div>
-    <p><label for="api-key">Groq API key (optional)</label></p>
-    <input id="api-key" type="password" autocomplete="off" style="width:min(100%,520px)" placeholder="Leave empty to use local mode">
-    <p class="muted">The key is sent only to this local server for the current request; this page does not save it.</p>
-  </section>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Chatbot navigation">
+      <div class="brand">
+        <img src="/assets/national-emblem.png" alt="National Emblem of India">
+        <h1>Lok Sabha<br>Bills Chatbot</h1>
+      </div>
+      <p class="tagline">Ask. Explore. Understand.</p>
+      <div class="rule"></div>
+      <button id="new-chat" class="new-chat" type="button"><span class="side-icon">▣</span>New Chat</button>
+      <div class="side-link"><span class="side-icon">★</span>Popular Queries</div>
+      <details class="side-details">
+        <summary>ⓘ　About</summary>
+        <p>Search local parliamentary bill records and, when enabled, the indexed text of bill documents.</p>
+      </details>
+      <details class="side-details">
+        <summary>▤　Sources</summary>
+        <p>Answers use bill metadata, introduced bill PDFs, and the optional local clause index. Sources appear with an answer when available.</p>
+      </details>
+      <div class="sidebar-note">▥　Access to<br><strong id="record-count">Local bill records</strong><br>Lok Sabha &amp; Rajya Sabha · 2004–2026</div>
+      <img class="side-art" src="/assets/parliament-sidebar.png" alt="Parliament building illustration and Indian tricolour">
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div class="hero-copy">
+          <h2>Lok Sabha Bills Chatbot</h2>
+          <p>Get instant answers about India’s parliamentary bills, summaries, and more.</p>
+        </div>
+      </header>
+      <div class="toolbar">
+        <div id="status" class="status" role="status" aria-live="polite">Checking local bill records…</div>
+        <details class="settings">
+          <summary aria-label="Settings">⚙</summary>
+          <div class="settings-panel">
+            <label class="field-label" for="mode">Answer mode</label>
+            <select id="mode"><option value="exact">Exact</option><option value="explain">Explain</option></select>
+            <label class="field-label" for="top-n">Source extracts</label>
+            <select id="top-n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+            <label><input id="local-only" type="checkbox" checked> Local mode (no Groq calls)</label>
+            <label class="field-label" for="api-key">Groq API key (optional)</label>
+            <input id="api-key" type="password" autocomplete="off" placeholder="Leave blank for local mode">
+            <p class="hint">The key is sent to this local server for the current request and is not saved by this page.</p>
+          </div>
+        </details>
+      </div>
+      <section class="conversation" aria-label="Chat conversation">
+        <div id="chat" aria-live="polite">
+          <div id="welcome" class="welcome">
+            <img class="assistant-avatar" src="/assets/assistant-avatar.png" alt="Chatbot">
+            <div class="welcome-bubble">Namaste! Ask me about a bill, its provisions, dates, status, or introducer.</div>
+          </div>
+        </div>
+        <div id="suggestions" class="suggestions" aria-label="Suggested questions">
+          <button class="suggestion" type="button" data-question="Who proposed Rajya Sabha Bill No. II of 2023?">Who proposed Rajya Sabha Bill No. II of 2023? ›</button>
+          <button class="suggestion" type="button" data-question="Who proposed Lok Sabha Bill No. 370 of 2019?">Who proposed Lok Sabha Bill No. 370 of 2019? ›</button>
+          <button class="suggestion" type="button" data-question="When was Lok Sabha Bill No. 370 of 2019 passed?">When was Lok Sabha Bill No. 370 of 2019 passed? ›</button>
+        </div>
+        <form id="ask-form" class="ask-row">
+          <input id="question" name="question" maxlength="2000" autocomplete="off" placeholder="Ask anything about Lok Sabha Bills…" aria-label="Ask about a bill" required>
+          <button id="send" type="submit" aria-label="Send question">➤</button>
+        </form>
+        <p class="footer-note">Scanned or unavailable bill documents may have metadata-only answers; the chatbot will say when text is unavailable.</p>
+      </section>
+    </main>
+  </div>
+
   <script>
     const chat = document.getElementById('chat');
+    const welcome = document.getElementById('welcome');
     const statusBox = document.getElementById('status');
     const form = document.getElementById('ask-form');
     const questionInput = document.getElementById('question');
     const sendButton = document.getElementById('send');
+    const recordCount = document.getElementById('record-count');
     const history = [];
     let lastFilters = null;
 
-    function addMessage(role, text, error=false) {
-      const node = document.createElement('article');
-      node.className = `message ${role}` + (error ? ' error' : '');
+    function appendText(parent, tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
       node.textContent = text;
-      chat.appendChild(node);
-      node.scrollIntoView({behavior: 'smooth', block: 'end'});
+      parent.appendChild(node);
       return node;
+    }
+
+    function addUserMessage(text) {
+      welcome.hidden = true;
+      const row = document.createElement('div');
+      row.className = 'message-row user';
+      appendText(row, 'div', 'user-bubble', text);
+      appendText(row, 'div', 'user-avatar', '●').setAttribute('aria-label', 'You');
+      chat.appendChild(row);
+      row.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+
+    function addAssistantMessage(data, error=false) {
+      welcome.hidden = true;
+      const row = document.createElement('div');
+      row.className = 'message-row assistant' + (error ? ' error' : '');
+      const avatar = document.createElement('img');
+      avatar.className = 'assistant-avatar';
+      avatar.src = '/assets/assistant-avatar.png';
+      avatar.alt = 'Chatbot';
+      row.appendChild(avatar);
+      const stack = document.createElement('div');
+      stack.className = 'assistant-stack';
+      appendText(stack, 'div', 'answer-bubble', data.reply || data.error || 'No answer was returned.');
+
+      const filter = data.filters || {};
+      const source = (data.sources || [])[0];
+      if (source || filter.year || filter.bill_no) {
+        const card = document.createElement('section');
+        card.className = 'bill-card';
+        const head = document.createElement('div');
+        head.className = 'bill-head';
+        appendText(head, 'div', 'doc-mark', '▤');
+        const titleGroup = document.createElement('div');
+        const title = source?.bill_title || (filter.bill_no ? `Bill No. ${filter.bill_no} of ${filter.year || ''}` : 'Bill record');
+        appendText(titleGroup, 'h3', 'bill-title', title);
+        const metaParts = [];
+        if (filter.house || source?.house) metaParts.push(filter.house || source.house);
+        if (filter.bill_no || source?.bill_no) metaParts.push(`Bill ${filter.bill_no || source.bill_no}${filter.year || source?.year ? ` of ${filter.year || source.year}` : ''}`);
+        if (source?.status) metaParts.push(source.status);
+        if (metaParts.length) appendText(titleGroup, 'span', 'bill-meta', metaParts.join(' · '));
+        head.appendChild(titleGroup);
+        card.appendChild(head);
+        const details = [];
+        if (source?.ministry && source.ministry !== '?') details.push(`Ministry: ${source.ministry}`);
+        if (source?.source_primary) details.push(`Record source: ${source.source_primary}`);
+        if (details.length) appendText(card, 'p', 'answer-path', details.join(' · '));
+        stack.appendChild(card);
+      }
+
+      if (data.used) appendText(stack, 'div', 'answer-path', `Answer path: ${data.used}`);
+      if (data.sources_text) {
+        const details = document.createElement('details');
+        details.className = 'sources';
+        appendText(details, 'summary', '', 'Sources');
+        appendText(details, 'pre', '', data.sources_text);
+        stack.appendChild(details);
+      }
+      row.appendChild(stack);
+      chat.appendChild(row);
+      row.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     }
 
     async function checkHealth() {
       try {
         const response = await fetch('/api/health');
         const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || 'Brain is not loaded.');
-        statusBox.textContent = `Ready · ${data.chunks.toLocaleString()} indexed chunks · ${data.facts_bills.toLocaleString()} metadata records`;
+        if (!response.ok) throw new Error(data.error || 'Could not read local bill data.');
+        if (data.facts_bills) recordCount.textContent = `Access to ${data.facts_bills.toLocaleString()} bill records`;
+        statusBox.textContent = data.ok
+          ? `Ready · ${data.chunks.toLocaleString()} indexed passages · ${data.facts_bills.toLocaleString()} bill records`
+          : `Metadata available · ${data.facts_bills.toLocaleString()} bill records${data.error ? ` · ${data.error}` : ''}`;
       } catch (error) {
-        statusBox.textContent = `Not ready: ${error.message}`;
+        statusBox.textContent = `Local data status unavailable · ${error.message}`;
       }
     }
 
@@ -78,10 +293,10 @@
       event.preventDefault();
       const question = questionInput.value.trim();
       if (!question) return;
-      addMessage('user', question);
+      addUserMessage(question);
       questionInput.value = '';
       sendButton.disabled = true;
-      statusBox.textContent = 'Searching ...';
+      statusBox.textContent = 'Searching bill records…';
       try {
         const response = await fetch('/api/ask', {
           method: 'POST',
@@ -98,13 +313,7 @@
         });
         const data = await response.json();
         if (!response.ok || data.error) throw new Error(data.error || `HTTP ${response.status}`);
-        let answer = `${data.reply}\n\nAnswer path: ${data.used}`;
-        if (data.filters && (data.filters.year || data.filters.bill_no)) {
-          answer += `\nResolved bill: ${data.filters.house || 'House not recorded'} · Bill ${data.filters.bill_no || '?'} of ${data.filters.year || '?'}`;
-        }
-        const sourceText = data.sources_text || '';
-        if (sourceText) answer += `\n\nSources\n${sourceText}`;
-        addMessage('assistant', answer);
+        addAssistantMessage(data);
         history.push([question, data.reply || '']);
         if (history.length > 4) history.shift();
         if (data.filters && data.filters.year && data.filters.bill_no) {
@@ -112,12 +321,28 @@
         } else { lastFilters = null; }
         statusBox.textContent = 'Ready';
       } catch (error) {
-        addMessage('assistant', error.message, true);
+        addAssistantMessage({error: error.message}, true);
         statusBox.textContent = 'Request failed';
       } finally {
         sendButton.disabled = false;
         questionInput.focus();
       }
+    });
+
+    document.querySelectorAll('.suggestion').forEach((button) => {
+      button.addEventListener('click', () => {
+        questionInput.value = button.dataset.question || '';
+        form.requestSubmit();
+      });
+    });
+
+    document.getElementById('new-chat').addEventListener('click', () => {
+      history.length = 0;
+      lastFilters = null;
+      chat.querySelectorAll('.message-row').forEach((row) => row.remove());
+      welcome.hidden = false;
+      statusBox.textContent = 'Ready for a new question';
+      questionInput.focus();
     });
 
     checkHealth();
