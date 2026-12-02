@@ -40,7 +40,7 @@ def asset_data_uri(name: str) -> str:
     return f"data:{mime};base64,{encoded}"
 
 
-st.set_page_config(page_title="Lok Sabha Bills Chatbot", page_icon="🇮🇳", layout="wide")
+st.set_page_config(page_title="Parliament Bills Chatbot", page_icon="🇮🇳", layout="wide")
 
 banner_image = asset_data_uri("parliament-banner.jpg")
 emblem_image = asset_data_uri("national-emblem.png")
@@ -121,8 +121,8 @@ st.markdown(
         .block-container {{ max-width:100%; padding-top:0; }}
       }}
     </style>
-    <header class="hero-banner" aria-label="Lok Sabha Bills Chatbot">
-      <div class="hero-copy"><h1>Lok Sabha Bills Chatbot</h1>
+    <header class="hero-banner" aria-label="Parliament Bills Chatbot">
+      <div class="hero-copy"><h1>Parliament Bills Chatbot</h1>
         <p>Get answers about India’s parliamentary bills, summaries, and more.</p></div>
     </header>
     """,
